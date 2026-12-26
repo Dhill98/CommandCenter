@@ -9,9 +9,10 @@ Window {
     // C++ can supply this object before loading Main.qml.
     property var rover: null
     readonly property bool roverOnline: rover !== null && rover.online
-    readonly property bool drivingEnabled: roverOnline
-        && rover.telemetry.drive_enabled === "yes"
-        && rover.telemetry.circle_enabled !== "yes"
+    readonly property var telemetry: rover?.telemetry ?? null
+    readonly property bool drivingEnabled: roverOnline && telemetry !== null
+        && telemetry.drive_enabled === "yes"
+        && telemetry.circle_enabled !== "yes"
     readonly property color accent: '#eee5fa'
     readonly property color foreground: "#f3edf9"
     readonly property color muted: "#aba1b8"
@@ -25,12 +26,12 @@ Window {
     title: "Command Center"
 
     onActiveChanged: {
-        if (!active && rover)
+        if (!active && rover && typeof rover.release === "function")
             rover.release()
     }
 
     onClosing: {
-        if (rover)
+        if (rover && typeof rover.release === "function")
             rover.release()
     }
 
@@ -104,7 +105,9 @@ Window {
                 ActionButton {
                     id: connectButton
                     text: "Connect"
-                    enabled: window.rover !== null && address.text.trim().length > 0
+                    enabled: window.rover !== null
+                        && typeof window.rover.connectTo === "function"
+                        && address.text.trim().length > 0
                     onClicked: window.rover.connectTo(address.text.trim())
                 }
             }
@@ -164,7 +167,7 @@ Window {
                             ActionButton {
                                 text: "Stop"
                                 fillColor: '#d11100'
-                                enabled: window.rover !== null
+                                enabled: window.rover !== null && typeof window.rover.stop === "function"
                                 onClicked: window.rover.stop()
                             }
                         }
@@ -183,17 +186,17 @@ Window {
                         Label { text: "Telemetry"; color: window.foreground; font.bold: true }
                         Label { text: "Current distance"; color: window.muted }
                         Label {
-                            text: window.roverOnline ? window.rover.telemetry.distance_cm + " cm" : "—"
+                            text: window.roverOnline && window.telemetry ? window.telemetry.distance_cm + " cm" : "—"
                             color: window.accent
                             font.pixelSize: 34
                         }
                         Label {
-                            text: window.roverOnline ? "Sensor · " + window.rover.telemetry.sensor : "Waiting for Rover"
+                            text: window.roverOnline ? "Sensor · " + window.telemetry.sensor : "Waiting for Rover"
                             color: window.muted
                         }
                         Label {
                             visible: window.roverOnline
-                            text: window.roverOnline && window.rover.telemetry.motors_commanded === "yes"
+                            text: window.roverOnline && window.telemetry && window.telemetry.motors_commanded === "yes"
                                 ? "Motors · Commanded" : "Motors · Idle"
                             color: window.muted
                         }
@@ -205,7 +208,7 @@ Window {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: window.rover ? window.rover.message : "Rover backend pending"
+                text: window.rover?.message ?? "Rover controls pending"
                 color: window.muted
             }
         }
@@ -276,12 +279,12 @@ Window {
                     property: "angle"
                     from: 65
                     to: 0
-                    duration: 1000
+                    duration: 3000
                     easing.type: Easing.OutCubic
                 }
-                NumberAnimation { target: introTitle; property: "opacity"; to: 1; duration: 350 }
+                NumberAnimation { target: introTitle; property: "opacity"; to: 1; duration: 2500}
                 PauseAnimation { duration: 450 }
-                NumberAnimation { target: intro; property: "opacity"; to: 0; duration: 400 }
+                NumberAnimation { target: intro; property: "opacity"; to: 0; duration: 3000 }
                 ScriptAction { script: startup.active = false }
             }
         }
