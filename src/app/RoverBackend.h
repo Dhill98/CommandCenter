@@ -14,7 +14,7 @@ class RoverBackend : public QObject
     explicit RoverBackend(QObject *parent = nullptr);
     bool isOnline() const;
     void setOnline(bool online);
-    Q_INVOKABLE void connectTo(const Qstring &address);
+    Q_INVOKABLE void connectTo(const QString &address);
 
     
 
