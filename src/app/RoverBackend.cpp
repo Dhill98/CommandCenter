@@ -40,6 +40,7 @@ void RoverBackend::connectTo(const QString &address){
 
 });
 }
+
 void RoverBackend::handleConnectionReply(QNetworkReply *reply){
     const bool requestSucceeded = reply->error() ==QNetworkReply::NoError;
     const bool roverIsReady = reply->readAll().trimmed() == "Rover Ready";
