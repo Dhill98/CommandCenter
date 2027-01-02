@@ -22,6 +22,7 @@ void RoverBackend::setOnline(bool online)
         return;
     }else {
         m_online = online;
+        emit onlineChanged();
     }
 }
 
@@ -29,7 +30,7 @@ void RoverBackend::connectTo(const QString &address){
     QUrl url; //so qt has built in api stuff so we pass in the reference of the ip address 
     url.setScheme("http"); //sets the network type the host name/ip address and the url /extention
     url.setHost(address);
-    url.setPath("/health");
+    url.setPath("/status");
     QNetworkRequest request(url);
     request.setAttribute(QNetworkRequest::AutoDeleteReplyOnFinishAttribute, true);
 
@@ -43,7 +44,7 @@ void RoverBackend::connectTo(const QString &address){
 
 void RoverBackend::handleConnectionReply(QNetworkReply *reply){
     const bool requestSucceeded = reply->error() ==QNetworkReply::NoError;
-    const bool roverIsReady = reply->readAll().trimmed() == "Rover Ready";
+    const bool roverIsReady = reply->readAll().contains("name=BigDave");
     const bool online = requestSucceeded && roverIsReady;
 
     setOnline(online);
